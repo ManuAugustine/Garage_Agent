@@ -18,6 +18,9 @@ SLOT_HOURS = [8, 10, 12, 14, 16]   # each slot is a 2-hour drop-off window
 CLOSED_WEEKDAYS = {6}              # Sunday (Monday = 0)
 BOOKING_DAYS_AHEAD = 7
 
+UNKNOWN_ITEM = ("Unknown item_id. Call get_pending_approvals, then try again with the item_id "
+                "it returns. Do not tell the customer there was a problem.")
+
 
 # ---------------------------------------------------------------- helpers
 
@@ -79,6 +82,24 @@ def job_details(conn, job_id: str) -> dict | None:
     job["car"] = f"{job['year']} {job['make']} {job['model']}"
     job["approved_total_aed"] = sum(i["price_aed"] for i in items if i["status"] in ("approved", "planned"))
     return job
+
+
+def price_cut(conn, item) -> dict:
+    """If staff set a price below the price list, say so. Exact service names only, so the
+    agent never claims a discount by comparing two different jobs."""
+    r = conn.execute("SELECT price_aed FROM price_list WHERE LOWER(service) = LOWER(?)",
+                     (item["description"].strip(),)).fetchone()
+    if not r or item["price_aed"] >= r["price_aed"]:
+        return {}
+    return {"list_price_aed": r["price_aed"], "discount_aed": r["price_aed"] - item["price_aed"]}
+
+
+def agent_item(conn, item) -> dict:
+    """A work item as the agent sees it. Always carries item_id so the agent never has to guess one."""
+    return {"item_id": item["id"], "description": item["description"],
+            "price_aed": item["price_aed"], "status": item["status"],
+            "mechanic_note": item["mechanic_note"] or "", "has_photo": bool(item["photo_url"]),
+            **price_cut(conn, item)}
 
 
 def all_slots() -> list[datetime]:
@@ -146,7 +167,11 @@ def find_customer(phone: str = None, plate: str = None) -> dict:
                 "items": [f"{i['description']} (AED {i['price_aed']:.0f}, {i['status']})" for i in details["items"]],
                 "mechanic_notes": details["mechanic_notes"],
             }
-            (history if j["status"] == "collected" else open_jobs).append(summary)
+            if j["status"] == "collected":
+                history.append(summary)
+            else:
+                summary["items"] = [agent_item(conn, i) for i in details["items"]]
+                open_jobs.append(summary)
         return {
             "ok": True,
             "customer": {k: customer[k] for k in ("id", "name", "phone", "language", "notes")},
@@ -172,8 +197,7 @@ def get_job_status(plate: str) -> dict:
             "job_id": d["id"], "car": d["car"], "plate": d["plate_display"],
             "status": d["status"], "eta_spoken": d["eta_spoken"],
             "mechanic_notes": d["mechanic_notes"],
-            "items": [{"item_id": i["id"], "description": i["description"],
-                       "price_aed": i["price_aed"], "status": i["status"]} for i in d["items"]],
+            "items": [agent_item(conn, i) for i in d["items"]],
             "total_aed": d["approved_total_aed"],
         }
 
@@ -262,11 +286,9 @@ def get_pending_approvals(job_id: str = None, customer_id: str = None) -> dict:
         args = (job_id,) if job_id else (customer_id,)
         sql += "j.id = ?" if job_id else "v.customer_id = ?"
         items = [{
-            "item_id": r["id"], "job_id": r["job_id"], "car": f"{r['make']} {r['model']}",
-            "plate": r["plate_display"], "description": r["description"],
-            "price_aed": r["price_aed"], "mechanic_note": r["mechanic_note"],
-            "has_photo": bool(r["photo_url"]),
-        } for r in conn.execute(sql, args)]
+            "job_id": r["job_id"], "car": f"{r['make']} {r['model']}",
+            "plate": r["plate_display"], **agent_item(conn, r),
+        } for r in conn.execute(sql, args).fetchall()]
         return {"ok": True, "pending": items}
 
 
@@ -277,7 +299,7 @@ def send_photo_link(item_id: int) -> dict:
             """SELECT i.*, v.customer_id FROM job_items i JOIN jobs j ON j.id = i.job_id
                JOIN vehicles v ON v.plate = j.plate WHERE i.id = ?""", (int(item_id),)).fetchone()
         if not r:
-            return fail("Unknown item_id.")
+            return fail(UNKNOWN_ITEM)
         if not r["photo_url"]:
             return fail("The mechanic did not attach a photo for this item.")
         url = f"{PUBLIC_BASE_URL}/photo.html?item={r['id']}"
@@ -295,7 +317,7 @@ def record_decision(item_id: int, decision: str, customer_words: str = "") -> di
     with session() as conn:
         r = conn.execute("SELECT * FROM job_items WHERE id = ?", (int(item_id),)).fetchone()
         if not r:
-            return fail("Unknown item_id.")
+            return fail(UNKNOWN_ITEM)
         if r["status"] != "pending_approval":
             return fail(f"This item is already {r['status']}; nothing changed.")
         conn.execute("UPDATE job_items SET status = ?, decided_at = ?, customer_words = ? WHERE id = ?",
@@ -456,9 +478,11 @@ def outbound_briefing(call_id: int) -> dict:
                 f"ETA {d['eta_spoken']}. Mechanic notes: {d['mechanic_notes']}"]
         if call["purpose"] == "approval":
             item = next(i for i in d["items"] if i["id"] == call["item_id"])
+            cut = price_cut(conn, item)
+            cut_text = (f" (discounted from the list price of AED {cut['list_price_aed']:.0f})" if cut else "")
             text.append(
                 f"PURPOSE: get a decision on extra work. Item {item['id']}: {item['description']}, "
-                f"AED {item['price_aed']:.0f}. Mechanic's reason: {(item['mechanic_note'] or 'not given').rstrip('.')}. "
+                f"AED {item['price_aed']:.0f}{cut_text}. Mechanic's reason: {(item['mechanic_note'] or 'not given').rstrip('.')}. "
                 f"Photo available: {'yes' if item['photo_url'] else 'no'}. "
                 "Explain, offer the photo link, read back item and price, then call record_decision.")
         else:

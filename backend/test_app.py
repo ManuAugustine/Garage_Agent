@@ -98,6 +98,35 @@ def test_full_approval_flow(client):
     assert len(state["messages"]) == 2
 
 
+def test_agent_gets_item_ids_and_discount(client):
+    r = client.post("/api/jobs/J1001/flag", json={
+        "description": "rear brake pads", "price_aed": 350,
+        "mechanic_note": "Rear pads at 2 mm.", "photo": PNG_1PX}).get_json()
+    seen = [
+        tool(client, "find_customer", plate="A 12345")["open_jobs"][0]["items"][-1],
+        tool(client, "get_job_status", plate="A 12345")["items"][-1],
+        tool(client, "get_pending_approvals", customer_id="C1")["pending"][0],
+    ]
+    for i in seen:
+        assert i["item_id"] == r["item_id"] and i["has_photo"] is True
+        assert i["mechanic_note"] == "Rear pads at 2 mm."
+        assert (i["list_price_aed"], i["discount_aed"]) == (400, 50)
+    b = client.post(f"/api/calls/{r['call_id']}/start").get_json()["briefing"]
+    assert "discounted from the list price of AED 400" in b
+    assert tool(client, "send_photo_link", item_id=seen[0]["item_id"])["ok"]
+    # A guessed id gets an error that tells the agent how to recover
+    for name, extra in [("send_photo_link", {}), ("record_decision", {"decision": "approved"})]:
+        e = tool(client, name, item_id=350, **extra)
+        assert e["ok"] is False and "get_pending_approvals" in e["error"]
+
+
+def test_no_discount_claimed_without_a_lower_list_price(client):
+    for desc, price in [("Rear brake pads", 400), ("Rear brake pads", 450), ("Wiper blades", 60)]:
+        client.post("/api/jobs/J1001/flag", json={"description": desc, "price_aed": price})
+    items = tool(client, "get_pending_approvals", job_id="J1001")["pending"]
+    assert len(items) == 3 and not any("discount_aed" in i for i in items)
+
+
 def test_ready_flow_blocked_until_approved(client):
     r = client.post("/api/jobs/J1001/flag", json={"description": "Wiper blades", "price_aed": 60}).get_json()
     assert client.post("/api/jobs/J1001/ready").status_code == 400

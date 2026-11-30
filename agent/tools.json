@@ -73,7 +73,7 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "item_id": {"type": "integer"}
+        "item_id": {"type": "integer", "description": "The item_id from find_customer, get_pending_approvals or your briefing. Not a price."}
       },
       "required": ["item_id"]
     }
@@ -84,7 +84,7 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "item_id": {"type": "integer"},
+        "item_id": {"type": "integer", "description": "The item_id from find_customer, get_pending_approvals or your briefing. Not a price."},
         "decision": {"type": "string", "enum": ["approved", "declined"]},
         "customer_words": {"type": "string", "description": "What the customer said, e.g. 'yes, go ahead'"}
       },
@@ -105,7 +105,7 @@
   },
   {
     "name": "handoff_to_staff",
-    "description": "Create a ticket for a human. Use for complaints, discount or price requests, safety questions ('is it safe to drive?'), anything not covered by your tools, or when the caller asks for a person.",
+    "description": "Create a ticket for a human. Use for complaints, requests for a new discount, safety questions ('is it safe to drive?'), anything not covered by your tools, or when the caller asks for a person.",
     "parameters": {
       "type": "object",
       "properties": {
