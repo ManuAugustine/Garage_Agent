@@ -54,11 +54,11 @@ def run_tool(name: str, args) -> tuple:
     try:
         return fn(**clean), 200
     except TypeError as e:              # a required argument is missing
-        return {"ok": False, "error": f"Bad arguments: {e}"}, 400
-    except Exception as e:              # never crash the call; tell the agent something went wrong
+        # 200, because Napster hides the body of any non-2xx reply from the agent
+        return {"ok": False, "error": f"Bad arguments: {e}"}, 200
+    except Exception:                   # never crash the call; tell the agent something went wrong
         app.logger.exception("Tool %s failed", name)
-        return {"ok": False, "error": f"Internal error in {name}. Apologise and hand off to staff.",
-                "detail": str(e)}, 500
+        return {"ok": False, "error": f"Internal error in {name}. Apologise and hand off to staff."}, 200
 
 
 def check_secret():

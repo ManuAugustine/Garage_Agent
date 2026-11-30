@@ -116,7 +116,8 @@ def test_handoff_and_resolve(client):
 
 def test_bad_input_does_not_crash(client):
     assert client.post("/api/tools/nope", json={}).status_code == 404
-    assert client.post("/api/tools/get_job_status", json={}).status_code == 400
+    r = client.post("/api/tools/get_job_status", json={})   # 200 so Napster passes the error on
+    assert r.status_code == 200 and r.get_json()["ok"] is False
     r = client.post("/api/tools", json={"name": "get_quote", "arguments": '{"service": "AC regas"}'})
     assert r.get_json()["ok"]
     assert client.post("/api/jobs/J1001/flag", json={"description": "x", "price_aed": "abc"}).status_code == 400
