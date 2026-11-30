@@ -11,5 +11,7 @@ services:
         value: "3.12.7"
       - key: PUBLIC_BASE_URL
         sync: false   # set to your Render URL, e.g. https://garage-support-agent.onrender.com
+      - key: NAPSTER_API_KEY
+        sync: false   # set in the Render dashboard; never commit it
       - key: TOOL_SECRET
         sync: false   # optional; if set, tool calls must send header X-Tool-Secret

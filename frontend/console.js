@@ -30,6 +30,9 @@ function showBriefing(b) {
   $("briefing").textContent = b.ok === false ? `Error: ${b.error}` : b.briefing;
   context.customer_id = b.customer_id || undefined;
   context.call_id = b.call_id || undefined;
+  context.phone = b.call_id ? undefined : $("phone").value;
+  context.ready = b.ok !== false;
+  callChosen();                       // avatar.js: allow connecting
   buildForm();
 }
 

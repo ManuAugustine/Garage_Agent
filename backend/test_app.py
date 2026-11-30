@@ -159,6 +159,33 @@ def test_memory_notes_and_briefing(client):
     assert "Sara" in b["briefing"] and "Asked about ETA" in b["briefing"]
 
 
+def test_avatar_session(client, monkeypatch):
+    import app as app_module
+    import napster
+    monkeypatch.delenv("NAPSTER_API_KEY", raising=False)
+    assert client.post("/api/avatar-session", json={}).status_code == 503
+
+    sent = []
+
+    def fake(direction, briefing):
+        sent.append(napster.session_request(direction, briefing))
+        return {"token": "t", "session_id": "s"}
+
+    monkeypatch.setenv("NAPSTER_API_KEY", "fake-key")
+    monkeypatch.setattr(napster, "create_session", fake)
+    call = client.post("/api/jobs/J1001/flag", json={
+        "description": "Rear brake pads", "price_aed": 350}).get_json()["call_id"]
+    r = client.post("/api/avatar-session", json={"call_id": call})
+    assert r.get_json()["token"] == "t" and "fake-key" not in r.get_data(as_text=True)
+    assert "OUTBOUND" in sent[0]["initialSpeech"] and "Rear brake pads" in sent[0]["initialSpeech"]
+    client.post("/api/avatar-session", json={"phone": "0500000001"})
+    assert "Ahmed" in sent[1]["externalClientProfile"]["call_briefing"]
+    assert client.post("/api/avatar-session", json={"call_id": 999}).status_code == 404
+
+    monkeypatch.setattr(app_module, "MAX_SESSIONS_PER_HOUR", 2)
+    assert client.post("/api/avatar-session", json={}).status_code == 429 and len(sent) == 2
+
+
 def test_reset(client):
     tool(client, "handoff_to_staff", reason="other", summary="x")
     client.post("/api/reset")

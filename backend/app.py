@@ -7,12 +7,15 @@ import base64
 import inspect
 import json
 import os
+import time
+import urllib.error
 import uuid
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 
 import db
+import napster
 import tools
 
 BASE = Path(__file__).resolve().parent
@@ -167,6 +170,38 @@ def start_call(call_id):
 @app.get("/api/briefing/inbound")
 def inbound_briefing():
     return jsonify(tools.inbound_briefing(request.args.get("phone", "")))
+
+
+# The page is public and every session costs credits, so cap how many can start per hour.
+MAX_SESSIONS_PER_HOUR = int(os.environ.get("MAX_SESSIONS_PER_HOUR", 20))
+session_starts: list[float] = []
+
+
+@app.post("/api/avatar-session")
+def avatar_session():
+    """Start a Napster session for one call and return its short-lived token."""
+    if not napster.configured():
+        return jsonify({"ok": False, "error": "The voice agent is not set up on this server."}), 503
+    body = request.get_json(silent=True) or {}
+    if body.get("call_id"):
+        direction, info = "outbound", tools.outbound_briefing(body["call_id"])
+        if not info["ok"]:
+            return jsonify(info), 404
+    else:
+        direction, info = "inbound", tools.inbound_briefing(str(body.get("phone") or ""))
+
+    t = time.time()
+    session_starts[:] = [s for s in session_starts if t - s < 3600]
+    if len(session_starts) >= MAX_SESSIONS_PER_HOUR:
+        return jsonify({"ok": False, "error": "Demo call limit reached. Please try again later."}), 429
+    session_starts.append(t)
+    try:
+        return jsonify({"ok": True, **napster.create_session(direction, info["briefing"])})
+    except urllib.error.HTTPError as e:
+        app.logger.error("Napster refused the session: %s %s", e.code, e.read()[:500])
+    except (OSError, KeyError, ValueError):
+        app.logger.exception("Napster session failed")
+    return jsonify({"ok": False, "error": "Napster could not start the call. Please try again."}), 502
 
 
 # ---------------------------------------------------------------- photo page data

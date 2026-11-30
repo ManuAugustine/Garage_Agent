@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Call console</h1>
-  <span class="sub">Rehearse a call by running the agent's tools by hand. The Napster avatar will sit in the box on the left.</span>
+  <span class="sub">Start a call with Layla, or rehearse it by running her tools by hand.</span>
   <nav><a class="btn" href="/" target="_blank">Open dashboard</a></nav>
 </header>
 
@@ -37,7 +37,12 @@
 
     <div class="panel" id="agent">
       <h2>Agent</h2>
-      <p class="empty">The Napster avatar goes here once we connect the SDK.</p>
+      <div class="row">
+        <button id="connectAgent" class="primary" disabled>Connect Layla</button>
+        <button id="endAgent" disabled>End call</button>
+      </div>
+      <p class="hint" id="avatarStatus">Start a call above first.</p>
+      <div id="avatarBox" hidden></div>
     </div>
   </section>
 
@@ -59,6 +64,9 @@
   </aside>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@touchcastllc/napster-companion-api@2.0.0/lib/index.standalone.js"
+        integrity="sha384-OC84eMf6NS3DZCMit6iN/nPHLygxVctT609gt216M+a0K7syc9rK8scXbbXd4Xsy" crossorigin="anonymous"></script>
 <script src="console.js"></script>
+<script src="avatar.js"></script>
 </body>
 </html>
