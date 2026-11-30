@@ -1,5 +1,5 @@
 // Staff dashboard: polls /api/state every 2 seconds and redraws.
-// A card that changed since the last poll gets a blue outline for 2 seconds,
+// A card that changed since the last poll gets an amber outline for 2 seconds,
 // so in the demo you can see the agent's tool calls land.
 
 const $ = (id) => document.getElementById(id);

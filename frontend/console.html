@@ -9,58 +9,59 @@
 <body>
 <header>
   <h1>Call console</h1>
-  <span class="sub">Start a call with Layla, or rehearse it by running her tools by hand.</span>
+  <span class="sub">Start a call with Layla and see what the customer receives.</span>
   <nav><a class="btn" href="/" target="_blank">Open dashboard</a></nav>
 </header>
 
 <main class="layout">
   <section>
-    <div class="panel">
-      <h2>1 · Start a call</h2>
-      <div class="row">
-        <div>
-          <label for="callSelect">Outbound call from the queue</label>
-          <select id="callSelect"><option value="">No queued calls</option></select>
+    <div class="stage">
+      <div class="panel" id="agent">
+        <h2>Layla, service advisor</h2>
+        <div class="row">
+          <button id="connectAgent" class="primary" disabled>Connect Layla</button>
+          <button id="endAgent" disabled>End call</button>
         </div>
-        <button id="startOutbound" class="primary">Start outbound</button>
+        <p class="hint" id="avatarStatus">Choose a call on the right first.</p>
+        <div id="avatarBox" hidden></div>
       </div>
-      <div class="row">
-        <div>
-          <label for="phone">Inbound call: caller's number</label>
-          <input id="phone" value="+971500000001">
-        </div>
-        <button id="startInbound">Start inbound</button>
-      </div>
-      <label>Briefing handed to the agent when the call starts</label>
-      <pre id="briefing">Start a call to see its briefing.</pre>
-    </div>
 
-    <div class="panel" id="agent">
-      <h2>Agent</h2>
-      <div class="row">
-        <button id="connectAgent" class="primary" disabled>Connect Layla</button>
-        <button id="endAgent" disabled>End call</button>
+      <div class="panel">
+        <h2>Customer's phone</h2>
+        <div id="phoneFeed" aria-live="polite"><p class="empty" id="phoneEmpty">Photos and confirmations Layla sends appear here.</p></div>
       </div>
-      <p class="hint" id="avatarStatus">Start a call above first.</p>
-      <div id="avatarBox" hidden></div>
     </div>
   </section>
 
   <aside>
     <div class="panel">
-      <h2>2 · Run a tool (what the agent would do)</h2>
+      <h2>Choose a call</h2>
+      <label for="callSelect">Outbound call from the queue</label>
+      <div class="row">
+        <select id="callSelect"><option value="">No queued calls</option></select>
+        <button id="startOutbound" class="primary">Start outbound</button>
+      </div>
+      <label for="phone">Inbound call: caller's number</label>
+      <div class="row">
+        <input id="phone" value="+971500000001">
+        <button id="startInbound">Start inbound</button>
+      </div>
+      <label>Briefing handed to Layla</label>
+      <pre id="briefing">Start a call to see its briefing.</pre>
+    </div>
+
+    <details class="panel">
+      <summary>Run a tool by hand</summary>
       <label for="toolSelect">Tool</label>
       <select id="toolSelect"></select>
       <p class="hint" id="toolDesc"></p>
       <form id="toolForm"></form>
-      <button id="runTool" class="primary">Run tool</button>
+      <p><button id="runTool" class="primary">Run tool</button></p>
       <label>Result</label>
       <pre id="result">–</pre>
-    </div>
-    <div class="panel">
-      <h2>Tool calls this session</h2>
+      <label>Tools run by hand</label>
       <ul class="list" id="history"><li class="empty">None yet.</li></ul>
-    </div>
+    </details>
   </aside>
 </main>
 
@@ -68,5 +69,6 @@
         integrity="sha384-OC84eMf6NS3DZCMit6iN/nPHLygxVctT609gt216M+a0K7syc9rK8scXbbXd4Xsy" crossorigin="anonymous"></script>
 <script src="console.js"></script>
 <script src="avatar.js"></script>
+<script src="phone.js"></script>
 </body>
 </html>

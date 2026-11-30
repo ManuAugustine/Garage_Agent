@@ -32,7 +32,7 @@ def tool(client, name, **args):
 
 
 def test_pages_load(client):
-    for path in ["/", "/console.html", "/photo.html", "/dashboard.js", "/api/state", "/api/tool-schemas"]:
+    for path in ["/", "/console.html", "/photo.html", "/dashboard.js", "/avatar.js", "/phone.js", "/api/state", "/api/tool-schemas"]:
         assert client.get(path).status_code == 200, path
 
 
