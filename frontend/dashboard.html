@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service desk · Garage Support Agent</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1 id="garage">Service desk</h1>
+  <span class="sub" id="now"></span>
+  <div class="stats" id="stats"></div>
+  <nav>
+    <a class="btn" href="console.html">Call console</a>
+    <button id="reset" title="Restore the demo data">Reset demo</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <section>
+    <h2>Cars in the workshop</h2>
+    <div class="jobs" id="jobs"></div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>Agent call queue</h2>
+      <ul class="list" id="calls"></ul>
+    </div>
+    <div class="panel">
+      <h2>Needs a human</h2>
+      <ul class="list" id="tickets"></ul>
+    </div>
+    <div class="panel">
+      <h2>Messages sent to customers</h2>
+      <ul class="list" id="messages"></ul>
+    </div>
+    <div class="panel">
+      <h2>Call log</h2>
+      <ul class="list" id="calllog"></ul>
+    </div>
+  </aside>
+</main>
+
+<dialog id="flagDialog">
+  <form method="dialog" id="flagForm">
+    <h2 id="flagTitle">Flag extra work</h2>
+    <label for="desc">What needs doing</label>
+    <input id="desc" required placeholder="Rear brake pads">
+    <label for="price">Price (AED)</label>
+    <input id="price" type="number" min="0" step="1" required placeholder="400">
+    <label for="mnote">Mechanic's reason (the agent will use these words)</label>
+    <textarea id="mnote" placeholder="Rear pads at 2 mm; minimum safe is 3 mm."></textarea>
+    <label for="photo">Photo (optional)</label>
+    <input id="photo" type="file" accept="image/*" capture="environment">
+    <p class="error" id="flagError"></p>
+    <div class="row">
+      <button type="button" id="flagCancel">Cancel</button>
+      <button class="primary" id="flagSubmit">Flag and queue approval call</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+[
+  {
+    "name": "find_customer",
+    "description": "Identify the caller by phone number or car plate. Returns their name, cars, open jobs, past jobs and notes from earlier calls. Call this at the start of every inbound call.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "phone": {"type": "string", "description": "Caller's phone number in any format, e.g. 050 000 0001"},
+        "plate": {"type": "string", "description": "Car plate as the caller says it, e.g. 'A 12345'"}
+      }
+    }
+  },
+  {
+    "name": "get_job_status",
+    "description": "Current status, ETA and work items for the car with this plate. Use for 'is my car ready?'",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "plate": {"type": "string", "description": "Car plate, e.g. 'A 12345'"}
+      },
+      "required": ["plate"]
+    }
+  },
+  {
+    "name": "get_quote",
+    "description": "Price and duration of a service from the garage price list. This is the only source of prices; never quote a price that this tool did not return.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "service": {"type": "string", "description": "Service in the caller's words, e.g. 'brake pads', 'AC regas'"}
+      },
+      "required": ["service"]
+    }
+  },
+  {
+    "name": "list_free_slots",
+    "description": "Free drop-off slots for booking. The garage is closed on Sundays.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string", "description": "'today', 'tomorrow' or YYYY-MM-DD. Omit to get the next few free slots."}
+      }
+    }
+  },
+  {
+    "name": "book_slot",
+    "description": "Book a drop-off slot for one of the customer's cars. Confirm service, car and time with the caller first.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {"type": "string", "description": "From find_customer"},
+        "plate": {"type": "string"},
+        "service": {"type": "string"},
+        "slot": {"type": "string", "description": "A slot value exactly as returned by list_free_slots"}
+      },
+      "required": ["customer_id", "plate", "service", "slot"]
+    }
+  },
+  {
+    "name": "get_pending_approvals",
+    "description": "Extra work the mechanic found that is waiting for the customer's decision, with the mechanic's reason, the price and whether a photo exists.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "job_id": {"type": "string"},
+        "customer_id": {"type": "string"}
+      }
+    }
+  },
+  {
+    "name": "send_photo_link",
+    "description": "Text the customer a link to the mechanic's photo of a pending item, so they can see the problem during the call.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "item_id": {"type": "integer"}
+      },
+      "required": ["item_id"]
+    }
+  },
+  {
+    "name": "record_decision",
+    "description": "Record the customer's decision on a pending item. Only call after reading back the item and price and hearing an explicit yes or no.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "item_id": {"type": "integer"},
+        "decision": {"type": "string", "enum": ["approved", "declined"]},
+        "customer_words": {"type": "string", "description": "What the customer said, e.g. 'yes, go ahead'"}
+      },
+      "required": ["item_id", "decision"]
+    }
+  },
+  {
+    "name": "update_customer_notes",
+    "description": "Save a lasting preference or fact the customer mentions, e.g. 'prefers WhatsApp', 'wife Sara may collect the car'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "required": ["customer_id", "note"]
+    }
+  },
+  {
+    "name": "handoff_to_staff",
+    "description": "Create a ticket for a human. Use for complaints, discount or price requests, safety questions ('is it safe to drive?'), anything not covered by your tools, or when the caller asks for a person.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "reason": {"type": "string", "enum": ["complaint", "discount_request", "safety_question", "quote_needed", "asked_for_human", "other"]},
+        "summary": {"type": "string", "description": "One or two sentences staff can act on without calling back to ask"},
+        "customer_id": {"type": "string"}
+      },
+      "required": ["reason", "summary"]
+    }
+  },
+  {
+    "name": "send_confirmation",
+    "description": "Send the customer a short written summary of what was agreed on the call, e.g. 'Approved: rear brake pads, AED 400. Car ready today at 6 PM.'",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {"type": "string"},
+        "text": {"type": "string"}
+      },
+      "required": ["customer_id", "text"]
+    }
+  },
+  {
+    "name": "log_call",
+    "description": "Record the call at the end of every conversation. For outbound calls, pass the call_id from your briefing.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "summary": {"type": "string"},
+        "outcome": {"type": "string", "description": "e.g. approved, declined, booked, status_given, handed_off, no_answer"},
+        "customer_id": {"type": "string"},
+        "channel": {"type": "string", "enum": ["phone", "kiosk", "web"]},
+        "call_id": {"type": "integer"}
+      },
+      "required": ["summary", "outcome"]
+    }
+  }
+]

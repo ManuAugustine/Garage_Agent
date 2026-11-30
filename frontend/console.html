@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call console · Garage Support Agent</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Call console</h1>
+  <span class="sub">Rehearse a call by running the agent's tools by hand. The Napster avatar will sit in the box on the left.</span>
+  <nav><a class="btn" href="/" target="_blank">Open dashboard</a></nav>
+</header>
+
+<main class="layout">
+  <section>
+    <div class="panel">
+      <h2>1 · Start a call</h2>
+      <div class="row">
+        <div>
+          <label for="callSelect">Outbound call from the queue</label>
+          <select id="callSelect"><option value="">No queued calls</option></select>
+        </div>
+        <button id="startOutbound" class="primary">Start outbound</button>
+      </div>
+      <div class="row">
+        <div>
+          <label for="phone">Inbound call: caller's number</label>
+          <input id="phone" value="+971500000001">
+        </div>
+        <button id="startInbound">Start inbound</button>
+      </div>
+      <label>Briefing handed to the agent when the call starts</label>
+      <pre id="briefing">Start a call to see its briefing.</pre>
+    </div>
+
+    <div class="panel" id="agent">
+      <h2>Agent</h2>
+      <p class="empty">The Napster avatar goes here once we connect the SDK.</p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>2 · Run a tool (what the agent would do)</h2>
+      <label for="toolSelect">Tool</label>
+      <select id="toolSelect"></select>
+      <p class="hint" id="toolDesc"></p>
+      <form id="toolForm"></form>
+      <button id="runTool" class="primary">Run tool</button>
+      <label>Result</label>
+      <pre id="result">–</pre>
+    </div>
+    <div class="panel">
+      <h2>Tool calls this session</h2>
+      <ul class="list" id="history"><li class="empty">None yet.</li></ul>
+    </div>
+  </aside>
+</main>
+
+<script src="console.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo from your mechanic</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { max-width: 520px; margin: 0 auto; }
+    img { width: 100%; border-radius: 10px; display: block; margin: 12px 0; }
+    .price { font-size: 22px; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="panel" id="box"><p class="empty">Loading…</p></div>
+</main>
+<script>
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const id = new URLSearchParams(location.search).get("item");
+  fetch(`/api/items/${encodeURIComponent(id)}`)
+    .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+    .then((i) => {
+      document.title = `${i.garage} · ${i.description}`;
+      document.getElementById("box").innerHTML = `
+        <h2>${esc(i.garage)} · ${esc(i.make)} ${esc(i.model)} (${esc(i.plate_display)})</h2>
+        <h1>${esc(i.description)}</h1>
+        ${i.photo_url ? `<img src="${esc(i.photo_url)}" alt="Mechanic's photo of ${esc(i.description)}">` : ""}
+        <p><b>Mechanic's note:</b> ${esc(i.mechanic_note || "–")}</p>
+        <p class="price">AED ${Math.round(i.price_aed).toLocaleString()}</p>
+        <p class="hint">Your service advisor is on the line and will take your decision.
+          Status: ${esc(i.status.replace(/_/g, " "))}</p>`;
+    })
+    .catch(() => {
+      document.getElementById("box").innerHTML = `<p class="error">This link is not valid.</p>`;
+    });
+</script>
+</body>
+</html>

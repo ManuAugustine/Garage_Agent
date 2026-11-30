@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/garage.db
+backend/uploads/
+.env
+.venv/

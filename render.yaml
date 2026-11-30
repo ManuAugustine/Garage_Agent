@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: garage-support-agent
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: PUBLIC_BASE_URL
+        sync: false   # set to your Render URL, e.g. https://garage-support-agent.onrender.com
+      - key: TOOL_SECRET
+        sync: false   # optional; if set, tool calls must send header X-Tool-Secret
