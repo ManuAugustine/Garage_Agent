@@ -34,7 +34,10 @@ h2 { font-size: 14px; font-weight: 650; color: var(--ink); margin: 0 0 10px; }
 .stat b { color: var(--ink); font-size: 18px; margin-right: 6px; font-variant-numeric: tabular-nums; }
 
 /* ---- job cards */
-.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.desk { grid-template-columns: minmax(0, 6fr) minmax(320px, 5fr); }
+.jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .desk { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .jobs { grid-template-columns: 1fr; } }
 .job { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; transition: box-shadow .3s, border-color .3s; }
 .job.changed { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 165, 36, .35); }
 .job .top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
