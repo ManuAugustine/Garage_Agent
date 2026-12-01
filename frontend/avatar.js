@@ -17,7 +17,7 @@ function callChosen() {            // console.js calls this when a briefing is l
 async function getToken() {
   const res = await fetch("/api/avatar-session", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ call_id: context.call_id, phone: context.phone }),
+    body: JSON.stringify({ call_id: context.call_id, phone: context.phone, code: accessCode() }),
   });
   const data = await res.json().catch(() => ({}));
   if (!data.token) throw new Error(data.error || `Could not start the call (${res.status}).`);
@@ -36,6 +36,13 @@ $("connectAgent").onclick = async () => {
     return;
   }
   avatarError = "";
+  avatarState("Checking access…", true);
+  let allowed = false;
+  try { allowed = await ensureAccess(); } catch (e) { console.error(e); }
+  if (!allowed) {
+    avatarState("A valid access code is needed to start a call.", false);
+    return;
+  }
   $("avatarBox").hidden = false;
   avatarState("Connecting… allow the microphone if asked.", true);
   try {

@@ -4,6 +4,7 @@ Run locally:   python app.py          (then open http://localhost:8000)
 Production:    gunicorn app:app       (Render runs this; see README)
 """
 import base64
+import hmac
 import inspect
 import json
 import os
@@ -177,9 +178,27 @@ MAX_SESSIONS_PER_HOUR = int(os.environ.get("MAX_SESSIONS_PER_HOUR", 20))
 session_starts: list[float] = []
 
 
+ACCESS_CODE = os.environ.get("ACCESS_CODE", "").strip()   # empty: anyone can start a call
+
+
+def access_allowed(body) -> bool:
+    if not ACCESS_CODE:
+        return True
+    code = str(body.get("code") or "") if isinstance(body, dict) else ""
+    return hmac.compare_digest(code.encode(), ACCESS_CODE.encode())
+
+
+@app.post("/api/access-check")
+def access_check():
+    ok = access_allowed(request.get_json(silent=True))
+    return jsonify({"ok": ok}), 200 if ok else 403
+
+
 @app.post("/api/avatar-session")
 def avatar_session():
     """Start a Napster session for one call and return its short-lived token."""
+    if not access_allowed(request.get_json(silent=True)):
+        return jsonify({"ok": False, "error": "An access code is needed to start a call."}), 403
     if not napster.configured():
         return jsonify({"ok": False, "error": "The voice agent is not set up on this server."}), 503
     body = request.get_json(silent=True) or {}
