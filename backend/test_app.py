@@ -186,6 +186,19 @@ def test_avatar_session(client, monkeypatch):
     assert client.post("/api/avatar-session", json={}).status_code == 429 and len(sent) == 2
 
 
+def test_inbound_customer_can_decide_and_request_extra_work(client):
+    item = client.post("/api/jobs/J1001/flag", json={
+        "description": "Rear brake pads", "price_aed": 350}).get_json()["item_id"]
+    b = client.get("/api/briefing/inbound?phone=0500000001").get_json()
+    assert "customer_id C1" in b["briefing"] and "A 12345" in b["briefing"]
+    seen = tool(client, "get_job_status", plate="A 12345")["items"][-1]
+    assert seen["item_id"] == item and seen["status"] == "pending_approval"
+    assert tool(client, "record_decision", item_id=item, decision="approved")["ok"]
+    tool(client, "handoff_to_staff", reason="extra_work_request", customer_id="C1",
+         summary="A 12345: customer asks for wheel alignment.")
+    assert client.get("/api/state").get_json()["tickets"][0]["reason"] == "extra_work_request"
+
+
 def test_reset(client):
     tool(client, "handoff_to_staff", reason="other", summary="x")
     client.post("/api/reset")

@@ -42,7 +42,7 @@ $("connectAgent").onclick = async () => {
     avatar = await window.napsterCompanionApiSDK.init(getToken, {
       layout: { type: "inline", mountContainer: "#avatarBox" },
       style: { view: "rectangle", accentColor: "#b45309" },
-      onAvatarReady: (ready) => { if (ready) avatarState("On the call with Layla.", true); },
+      onAvatarReady: (ready) => { if (ready) avatarState("On the call with Lucia.", true); },
       onError: (e) => { avatarError = `Problem: ${e.message}`; $("avatarStatus").textContent = avatarError; },
       onDestroy: closed,
     });

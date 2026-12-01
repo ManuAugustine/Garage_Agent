@@ -105,11 +105,11 @@
   },
   {
     "name": "handoff_to_staff",
-    "description": "Create a ticket for a human. Use for complaints, requests for a new discount, safety questions ('is it safe to drive?'), anything not covered by your tools, or when the caller asks for a person.",
+    "description": "Create a ticket for a human. Use for complaints, extra work the customer asks for on a car already in the workshop, requests for a new discount, safety questions ('is it safe to drive?'), anything not covered by your tools, or when the caller asks for a person.",
     "parameters": {
       "type": "object",
       "properties": {
-        "reason": {"type": "string", "enum": ["complaint", "discount_request", "safety_question", "quote_needed", "asked_for_human", "other"]},
+        "reason": {"type": "string", "enum": ["complaint", "discount_request", "safety_question", "quote_needed", "extra_work_request", "asked_for_human", "other"]},
         "summary": {"type": "string", "description": "One or two sentences staff can act on without calling back to ask"},
         "customer_id": {"type": "string"}
       },

@@ -10,9 +10,11 @@ AGENT_ID = os.environ.get("NAPSTER_AGENT_ID") or "4cc5fd18-34c2-4a91-ad67-eda91e
 
 OPENING = {
     "outbound": "You placed this call and the customer has just answered. Greet them by name, say you "
-                "are Layla from the garage, and say why you are calling. Do not ask for their plate or "
+                "are Lucia from the garage, and say why you are calling. Do not ask for their plate or "
                 "phone number; the briefing already identifies them.",
-    "inbound": "The customer has just called the garage. Greet them warmly as Layla and ask how you can help.",
+    "inbound": "The customer has just called the garage. Greet them warmly as Lucia. If the briefing "
+               "names the customer, greet them by name, check you are speaking to them, and do not ask for "
+               "a plate or phone number. Otherwise ask for their plate. Then ask how you can help.",
 }
 
 
