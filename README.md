@@ -1,6 +1,6 @@
 # Garage Support Agent
 
-A voice-first AI service advisor for a car workshop, built on the Napster API.
+Lucia, a voice-first AI service advisor for a car workshop, built on the Napster API.
 It answers "is my car ready?", gives quotes, books slots, and **calls customers to
 approve extra work the mechanic found**, then updates the job card. Anything it
 shouldn't handle (discounts, safety questions, complaints) becomes a ticket for staff.
@@ -10,10 +10,10 @@ Entry for the Napster API Ignite Hackathon (2026). Built with AI-assisted coding
 ## How it works
 
 ```
-Phone call / photo link / reception kiosk
+Call console in the browser (voice + video)
               │
         Napster agent  ── voice, video avatar, memory; decides which tool to call
-              │  tool call ⇄ JSON result
+              │  HTTP tool call ⇄ JSON result
         Flask backend  ── 12 tool endpoints (backend/tools.py)
          │         │
    SQLite data   Staff dashboard (polls every 2 s; "Flag extra work" and
@@ -24,6 +24,11 @@ Phone call / photo link / reception kiosk
   change appears on the dashboard.
 - Each call starts with a **briefing**: who the customer is, their cars, notes from
   earlier calls, and why we're calling. That's how the agent remembers people.
+- The call console uses Napster's Web SDK 2.0 (WebRTC). `POST /api/avatar-session`
+  creates the session on the server, sends the briefing with it, and returns only a
+  short-lived token. The API key never reaches the browser.
+- Photos and confirmations the agent sends appear under "Customer's phone" on the
+  console. No real text messages are sent.
 
 ## Run it locally
 
@@ -96,7 +101,19 @@ Other endpoints: `GET /api/state` (dashboard), `POST /api/jobs/<id>/flag|ready|c
 1. Push this repo to GitHub (check `.gitignore` keeps out keys and the database).
 2. Render → New → Blueprint → pick the repo. It reads `render.yaml`.
 3. Set `PUBLIC_BASE_URL` to your Render URL (used in photo links).
-4. Optional: set `TOOL_SECRET`; tool calls must then send header `X-Tool-Secret`.
+4. Set `NAPSTER_API_KEY`, and `NAPSTER_AGENT_ID` to your own agent's ID.
+5. Optional: `MAX_SESSIONS_PER_HOUR` (default 20) limits how many calls can start.
+6. Optional: `TOOL_SECRET`; tool calls must then send header `X-Tool-Secret`. The
+   console's "Run a tool by hand" does not send it.
+
+## Connect the Napster agent
+
+1. Create an agent in the Napster Dashboard and choose a companion and voice.
+2. Put `NAPSTER_API_KEY`, `NAPSTER_AGENT_ID` and `PUBLIC_BASE_URL` (your live https
+   address) in a `.env` file in the project folder. Git ignores it.
+3. From `backend/`, run `python register_tools.py` to preview, then
+   `python register_tools.py --apply --instructions` to register the 12 tools, attach
+   them, and set the instructions from `agent/system_prompt.md`.
 
 Free Render instances sleep when idle and wipe local files on restart, so the
 demo data resets. Open the URL a minute before recording.
@@ -104,18 +121,26 @@ demo data resets. Open the URL a minute before recording.
 ## Project layout
 
 ```
-agent/system_prompt.md   agent instructions (paste into the Napster Dashboard)
+agent/system_prompt.md   agent instructions
 agent/tools.json         tool definitions
 backend/app.py           Flask routes
 backend/tools.py         tool logic, dashboard actions, call briefings
+backend/napster.py       starts Napster sessions
+backend/register_tools.py  registers the tools with Napster
 backend/db.py            schema and seed data (fictional people and garage)
 backend/test_app.py      end-to-end tests
 frontend/                dashboard, call console, photo page
 ```
 
-## Still to connect
+## Limitations
 
-- Napster Web SDK on the call console page (avatar + voice)
-- Routing Napster's tool calls to `/api/tools/...` (format depends on Napster's docs)
-- Passing the briefing into each Napster session
-- Phone number via SIP (optional)
+- A prototype: the workshop, people and data are fictional.
+- Calls run in the browser, and staff start outbound calls from the queue.
+- Text messages are simulated on screen.
+- There are no staff logins, and data resets when the free host restarts.
+
+## Next steps
+
+- Phone calls over SIP, real SMS or WhatsApp, and automatic redialling
+- Arabic conversations
+- Staff logins and a permanent database
